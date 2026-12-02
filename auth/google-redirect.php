@@ -17,3 +17,5 @@ $client->setState($_SESSION['oauth_state']);
 
 header('Location: ' . $client->createAuthUrl());
 exit;
+
+?>

@@ -22,14 +22,7 @@ try {
     $client->setClientSecret(GOOGLE_CLIENT_SECRET);
     $client->setRedirectUri(GOOGLE_REDIRECT_URI);
 
-    $token = $client->fetchAccessTokenWithAuthCode($_GET['code']);
-    
-    // Debug: check token response
-    if (isset($token['error'])) {
-        throw new Exception('Token error: ' . ($token['error_description'] ?? $token['error']));
-    }
-    
-    $client->setAccessToken(json_encode($token));
+    $client->fetchAccessTokenWithAuthCode($_GET['code']);
     $payload = $client->verifyIdToken();
 
     if (!$payload || empty($payload['email_verified'])) {
@@ -95,7 +88,7 @@ try {
         
         $pdo->prepare(
             'INSERT INTO users (user_email, user_username, user_password, user_google_id, user_auth_provider, user_avatar_url, user_role)
-             VALUES (?, ?, ?, ?, ?, ?, ?)'
+            VALUES (?, ?, ?, ?, ?, ?, ?)'
         )->execute([$email, $username, $defaultPassword, $googleId, 'google', $avatar, 'user']);
 
         $stmt = $pdo->prepare('SELECT * FROM users WHERE user_id = ?');
@@ -121,10 +114,7 @@ try {
     exit;
 
 } catch (Throwable $e) {
-    // TEMPORARY DEBUGGING: Show error on screen instead of redirecting.
-
-    echo "<h1>OAuth Error</h1>";
-    echo "<p>" . htmlspecialchars($e->getMessage()) . "</p>";
-    echo "<pre>" . htmlspecialchars($e->getTraceAsString()) . "</pre>";
+    error_log('Google OAuth error: ' . $e->getMessage());
+    header('Location: ' . BASE_URL . '/login.php?error=oauth');
     exit;
 }
