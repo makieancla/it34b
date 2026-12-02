@@ -22,7 +22,14 @@ try {
     $client->setClientSecret(GOOGLE_CLIENT_SECRET);
     $client->setRedirectUri(GOOGLE_REDIRECT_URI);
 
-    $client->fetchAccessTokenWithAuthCode($_GET['code']);
+    $token = $client->fetchAccessTokenWithAuthCode($_GET['code']);
+    
+    // Debug: check token response
+    if (isset($token['error'])) {
+        throw new Exception('Token error: ' . ($token['error_description'] ?? $token['error']));
+    }
+    
+    $client->setAccessToken(json_encode($token));
     $payload = $client->verifyIdToken();
 
     if (!$payload || empty($payload['email_verified'])) {

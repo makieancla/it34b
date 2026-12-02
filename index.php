@@ -79,10 +79,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST'){
         <label> Username or email</label>
         <input type="text" name="login" required>
         <br>
-        <br>
         <label>Password</label>
         <input type="password" name="password" required>
-        <br>
         <br>
         <button type="submit">Sign In</button>
     </form>
